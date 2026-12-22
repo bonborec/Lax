@@ -1,7 +1,7 @@
 import Lax334601Proofs.Scene
 
 namespace Lax334601Proofs.Scene
-open Lax334601.ThreePartition Body Role Vertex
+open Lax334601Proofs.Indexing Body Role Vertex
 variable {A : Instance} {s : Scene A} {t : ℕ} {x y z : Vertex}
 
 structure Bill (s : Scene A) (t : ℕ) (l : List Vertex) : Prop where

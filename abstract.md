@@ -1,1 +1,1 @@
-We give a polynomial-time reduction from unary 3-partition to recognition of graphs of clique-width at most seventeen.
+Deciding whether a finite simple graph has clique-width at most 17 is NP-hard under polynomial-time many-one reductions. We reduce from unary 3-Partition, using the NP-hardness theorem [Lax833301.ThreePartition.hardness](https://laxarchive.org/lax-833301/). The reduction outputs the graph alone.

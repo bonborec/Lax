@@ -10,7 +10,7 @@ namespace Lax334601Proofs.Reduction
 
 set_option genSizeOfSpec false
 
-open Lax334601.ThreePartition Body Role
+open Lax334601Proofs.Indexing Body Role
 
 def tests : List (List Role) :=
   (roles.tail.map fun r => [r]) ++

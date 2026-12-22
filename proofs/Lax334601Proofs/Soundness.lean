@@ -3,7 +3,7 @@ import Lax334601Proofs.Packing
 import Mathlib.Order.Interval.Finset.Nat
 
 namespace Lax334601Proofs.Scene
-open Lax334601.ThreePartition Body Role Vertex
+open Lax334601Proofs.Indexing Body Role Vertex
 variable {A : Instance} {s : Scene A} {t : ℕ} {x y z : Vertex}
 variable {a b c : Piece A} {i j : ℕ} {g : Role}
 open Packing

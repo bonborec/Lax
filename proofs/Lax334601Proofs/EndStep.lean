@@ -2,7 +2,7 @@ import Lax334601Proofs.Middle
 import Lax334601Proofs.Close
 
 namespace Lax334601Proofs.Upper
-open Lax334601.ThreePartition Body Role Vertex Reduction Atom Build Chain
+open Lax334601Proofs.Indexing Body Role Vertex Reduction Atom Build Chain
 open Scene
 open Shade
 variable {A : Instance} {o : Order A} {a b : Piece A} {i j k r c : ℕ} {x y : Name}

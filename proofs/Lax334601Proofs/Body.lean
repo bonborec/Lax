@@ -1,4 +1,4 @@
-import Lax334601.ThreePartition
+import Lax334601Proofs.Indexing
 
 /-!
 The clock order is $X_0,Y_1,X_1,\ldots,Y_n,X_n$ with $n=14mb$.
@@ -10,7 +10,7 @@ namespace Lax334601Proofs.Body
 
 set_option genSizeOfSpec false
 
-open Lax334601.ThreePartition
+open Lax334601Proofs.Indexing
 
 def slots (A : Instance) := 14 * (A.m * A.b)
 

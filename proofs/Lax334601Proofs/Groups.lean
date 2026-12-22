@@ -3,7 +3,7 @@ import Lax334601Proofs.Body
 /-! Names and membership tests used in both directions of the reduction. -/
 
 namespace Lax334601Proofs.Scene
-open Lax334601.ThreePartition Body Role Vertex
+open Lax334601Proofs.Indexing Body Role Vertex
 variable {A : Instance} {x : Vertex}
 
 set_option genSizeOfSpec false
@@ -12,7 +12,7 @@ set_option genInjectivity false
 def width (A : Instance) := 14 * A.b
 
 theorem width_pos (A : Instance) : 0 < width A := by
-  have := A.bounds 0 (by have := A.positive; omega)
+  have := A.bounds 0 (by have := A.nonempty; omega)
   unfold width
   omega
 
@@ -22,7 +22,7 @@ theorem slots_width (A : Instance) : slots A = A.m * width A := by
 
 theorem mem_clock {r : ℕ} {w' : Clock} :
     clock r w' ∈ vertices A ↔ r ≤ 2*slots A ∧ w' ∈ clockGroup A r := by
-  simp [vertices, List.mem_flatMap, List.mem_map, Nat.lt_succ_iff]
+  simp [vertices, List.mem_flatMap, List.mem_map]
 
 theorem mem_item {j k : ℕ} {g : Role} :
     item j k g ∈ vertices A ↔ j < 3*A.m ∧ 0 < k ∧ k ≤ 14*A.a j ∧ g ∈ itemRoles := by
@@ -46,7 +46,7 @@ def H₀ (A : Instance) := clock (2*slots A) (.guard .h)
 variable {i r : ℕ}
 
 theorem slots_pos (A : Instance) : 0 < slots A := by
-  have hm := A.positive
+  have hm := A.nonempty
   have hi := A.bounds 0 (by omega)
   exact Nat.mul_pos (by decide) (Nat.mul_pos hm (by omega))
 

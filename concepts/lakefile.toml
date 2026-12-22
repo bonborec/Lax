@@ -19,7 +19,13 @@ rev = "0503df0eaf4e41104b9a3aa31e3e028b5adf7a0e"
 subDir = "ram-linear-time/concepts"
 
 [[require]]
-name = "Lax808846"
-git = "https://github.com/lax-archive/lax-submissions"
-rev = "9394e531cc51cb67a0214bca3f9264dfe97ba5c7"
-subDir = "word-ram/concepts"
+name = "Lax117284"
+git = "https://github.com/yuvalyitz/fairris-lax"
+rev = "b4de5da23cb7666dbeb3b1b332b35eefa090a330"
+subDir = "concepts"
+
+[[require]]
+name = "Lax429075"
+git = "https://github.com/EdouardBonnet/cook-levin"
+rev = "905f2da2698d5b38002676f74632aa716e731389"
+subDir = "concepts"

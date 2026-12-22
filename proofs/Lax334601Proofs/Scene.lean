@@ -6,7 +6,7 @@ namespace Lax334601Proofs
 set_option genSizeOfSpec false
 set_option genInjectivity false
 
-open Lax334601.ThreePartition Lax271696.CliqueExpr Body Reduction Chain History
+open Lax334601Proofs.Indexing Lax271696.CliqueExpr Body Reduction Chain History
 open Role Atom
 
 attribute [local irreducible] Reduction.output

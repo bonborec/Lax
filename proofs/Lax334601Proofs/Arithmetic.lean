@@ -77,7 +77,7 @@ theorem Calc.emit (hf : Calc X f) : Print X (fun a => [f a]) := by
 theorem Calc.input (hf : Calc X f) :
     Calc X (fun a => word (X.input a) (f a)) := by
   intro r hr
-  obtain ⟨B,q,hq⟩ := hf r hr
+  obtain ⟨B,q,hq⟩ := (hf.add (Calc.const X 1)) r hr
   refine ⟨B +ᵇ num (r+1),fun pc => q pc ++ [.inputLoad r r],⟨?_,?_⟩⟩
   · intro a
     have := X.bit a (f a)
@@ -97,6 +97,6 @@ theorem Calc.input (hf : Calc X f) :
     (show word (X.input a) (f a) < 2^w by omega)
   unfold word at hc ⊢
   simp [Instr.effect,state,Nat.mod_eq_of_lt (show r < 2^w by omega),eq,
-    Nat.mod_eq_of_lt (show f a < 2^w by omega),hc]
+    Nat.mod_eq_of_lt (show f a + 1 < 2^w by omega),hc]
 
 end Lax334601Proofs.Machine

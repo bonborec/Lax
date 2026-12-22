@@ -1,8 +1,7 @@
 import Lax334601Proofs.Reduction
-import Lax334601.CliqueWidth17Hard
 
 namespace Lax334601Proofs.Size
-open Lax334601.ThreePartition Lax334601.CliqueWidth17Hard Body Reduction
+open Lax334601Proofs.Indexing Body Reduction
 
 theorem unary_size (A : Instance) :
     (unary A).length = A.m + A.b + 2 + A.m*A.b + 3*A.m := by
@@ -17,7 +16,7 @@ theorem unary_size (A : Instance) :
       omega
   unfold unary
   rw [aux]
-  simp only [List.sum_cons, A.total, List.length_cons, List.length_map, List.length_range]
+  simp only [List.sum_cons, A.sum_weights, List.length_cons, List.length_map, List.length_range]
   omega
 
 theorem flat_bound {α β : Type} (xs : List α) (f : α → List β) (n : ℕ)
@@ -53,7 +52,7 @@ theorem body_size (A : Instance) : (vertices A).length ≤ 15 + 36 * slots A := 
       rw [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons]
       omega
   specialize hi (List.range (3*A.m))
-  rw [A.total] at hi
+  rw [A.sum_weights] at hi
   unfold vertices
   rw [List.length_append]
   unfold slots at *

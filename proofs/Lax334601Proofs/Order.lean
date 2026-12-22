@@ -6,7 +6,7 @@ namespace Lax334601Proofs
 set_option genSizeOfSpec false
 set_option genInjectivity false
 
-open Lax334601.ThreePartition Body Role Vertex Scene Packing
+open Lax334601Proofs.Indexing Body Role Vertex Scene Packing
 variable {A : Instance} {a b : Piece A} {i j k : ℕ}
 
 /-- The first piece of item j occupies position start j + 1. -/
@@ -65,7 +65,7 @@ theorem before_cover (A : Instance) {l : List ℕ} (nd : l.Nodup)
 
 
 theorem of_solution (h : Solves A) : Nonempty (Order A) := by
-  obtain ⟨f,hf,hs⟩ := h
+  obtain ⟨f,hf,hs⟩ := (indexed A).mp h
   let l q := bin f (List.range (3*A.m)) q
   have mem (q j) : j ∈ l q ↔ j < 3*A.m ∧ f j = q := by simp [l,bin]
   have nd (q) : (l q).Nodup := List.nodup_range.filter _

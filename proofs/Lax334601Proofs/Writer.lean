@@ -2,7 +2,7 @@ import Lax334601Proofs.Adjacency
 import Lax334601Proofs.Rows
 
 namespace Lax334601Proofs.Machine
-open Lax334601.ThreePartition Lax334601.CliqueWidth17Hard
+open Lax334601Proofs.Indexing
 variable {α β γ : Type} {X : Context α} {Y : Context β} {Z : Context γ}
   {a : α → Instance} {f g : α → ℕ} {π : β → α}
 open Body Vertex Role Reduction Atom
@@ -28,16 +28,36 @@ theorem Input.cut (ha : Input X a) (hi : Calc X f) :
   intro β Y π e w j hw hj _
   exact (hj.lt (hi.lift e)).ite ((ha.lift e).rowLength hw) (Calc.const Y 0)
 
+theorem Calc.emitUnary (h : Calc X f) : Print X (fun b => Machine.encode [f b]) := by
+  have t := Print.loop h (fun _ _ => [1]) (fun _ _ _ _ => (Calc.const _ 1).emit)
+  apply (t.append (Calc.const X 0).emit).congr
+  intro b
+  have aux (n : ℕ) : prints (fun _ => [1]) n = List.replicate n 1 := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      unfold prints at *
+      rw [List.range_succ,List.flatMap_append,ih]
+      simp [List.replicate_succ']
+  simp [aux,Machine.encode]
+
 theorem print_entry {p : α → Prop} (hp : Test X p) (hi : Calc X f) :
-    Print X (fun b => entry (p b) (f b)) := by
+    Print X (fun b => Machine.encode (entry (p b) (f b))) := by
   classical
-  exact Print.mask (u := fun b => [f b]) hp ((hi.lift (on_subset X p)).emit)
+  apply (Print.mask (u := fun b => Machine.encode [f b]) hp
+    ((hi.lift (on_subset X p)).emitUnary)).congr
+  intro b
+  by_cases h : p b <;> simp [h,entry,Machine.encode]
 
 theorem Input.row (ha : Input X a) {v} (hv : KnownName X v) :
-    Print X (fun b => CSR.row (Reduction.output (a b)) (Reduction.adjacent (a b)) (v b)) := by
-  apply ha.output.print (fun b y j => entry (Reduction.adjacent (a b) (v b) y) j)
-  intro β Y π e w j hw hj _
-  exact print_entry ((ha.lift e).adjacent (hv.lift e) hw) hj
+    Print X (fun b => Machine.encode
+      (CSR.row (Reduction.output (a b)) (Reduction.adjacent (a b)) (v b))) := by
+  refine (ha.output.print (fun b y j => Machine.encode
+    (entry (Reduction.adjacent (a b) (v b) y) j)) ?_).congr ?_
+  · intro β Y π e w j hw hj _
+    exact print_entry ((ha.lift e).adjacent (hv.lift e) hw) hj
+  · intro b
+    simp [Machine.encode,CSR.row,stream,List.flatMap_assoc]
 
 theorem stream_ignore {V : Type} (l : List V) (f : V → List ℕ) :
     stream l (fun v _ => f v) = l.flatMap f := by
@@ -46,38 +66,40 @@ theorem stream_ignore {V : Type} (l : List V) (f : V → List ℕ) :
   | cons v l ih => simp [stream_cons,ih]
 
 theorem Input.targets (ha : Input X a) :
-    Print X (fun b => CSR.targets (Reduction.output (a b)) (Reduction.adjacent (a b))) := by
-  refine (ha.output.print (fun b v _ =>
-    CSR.row (Reduction.output (a b)) (Reduction.adjacent (a b)) v) ?_).congr
-    (fun _ => stream_ignore _ _)
-  intro β Y π e w j hw _ _
-  exact (ha.lift e).row hw
+    Print X (fun b => Machine.encode
+      (CSR.targets (Reduction.output (a b)) (Reduction.adjacent (a b)))) := by
+  refine (ha.output.print (fun b v _ => Machine.encode
+    (CSR.row (Reduction.output (a b)) (Reduction.adjacent (a b)) v)) ?_).congr ?_
+  · intro β Y π e w j hw _ _
+    exact (ha.lift e).row hw
+  · intro b
+    rw [stream_ignore]
+    simp [Machine.encode,CSR.targets,List.flatMap_assoc]
 
 theorem Input.offsets (ha : Input X a) :
-    Print X (fun b => CSR.offsets (Reduction.output (a b)) (Reduction.adjacent (a b))) := by
+    Print X (fun b => Machine.encode
+      (CSR.offsets (Reduction.output (a b)) (Reduction.adjacent (a b)))) := by
   have n := ha.output.length.add (Calc.const X 1)
   let d b := CSR.cut (Reduction.output (a b)) (Reduction.adjacent (a b))
-  have hk : Print X (fun b => prints (fun i => [d b i]) ((Reduction.output (a b)).length+1)) := by
-    apply Print.loop n (fun b i => [d b i])
-    intro β Y π e i hi _
-    exact ((ha.lift e).cut hi).emit
-  apply hk.congr
-  intro b
-  have aux (l : List ℕ) : l.flatMap (fun i => [d b i]) = l.map (d b) := by
-    induction l <;> simp_all only [List.flatMap_cons,List.map_cons,List.singleton_append,
-      List.flatMap_nil,List.map_nil]
-  exact aux _
+  refine (Print.loop n (fun b i => Machine.encode [d b i]) ?_).congr ?_
+  · intro β Y π e i hi _
+    exact ((ha.lift e).cut hi).emitUnary
+  · intro b
+    simp [prints,Machine.encode,CSR.offsets,List.flatMap_map,d]
 
-theorem Input.write (ha : Input X a) : Print X (fun b => result (a b)) := by
+theorem Input.write (ha : Input X a) : Print X (fun b => Machine.encode (result (a b))) := by
   have n := ha.output.length
   have m := (ha.cut n).div (Calc.const X 2)
-  exact (n.emit.append m.emit).append (ha.offsets.append ha.targets)
+  apply ((n.emitUnary.append m.emitUnary).append (ha.offsets.append ha.targets)).congr
+  intro b
+  simp [Machine.encode,result,CSR.encode]
 
 open Lax808846.Ram Lax808846.RamComputes
 
 theorem polynomial :
     ∃ (p : Program) (c d : ℕ), 0 < c ∧ ∀ A w, c * ((unary A).length+1)^d ≤ 2^w →
-      ComputesInTime w p {unary A} (fun _ => result A) (fun x => c * (x.length+1)^d) := by
+      ∃ t ≤ c * ((unary A).length+1)^d,
+        RunsTo w p ((unary A).length :: unary A) (Machine.encode (result A)) t := by
   have ha : Input (Context.root unary input_bits) id := fun _ => rfl
   exact finish ha.write
 

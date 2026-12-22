@@ -14,7 +14,7 @@ def Placed (p : Program) (pc : ℕ) (q : Program) :=
   ∃ l r, p = l ++ q ++ r ∧ l.length = pc
 
 def state (x : List ℕ) (pc : ℕ) (m : Mem) (y : List ℕ) : State :=
-  ⟨pc,m,x,x,y⟩
+  ⟨pc,m,x.length :: x,x.length :: x,y⟩
 
 /-- The input tape is immutable and we never consume it. -/
 def Travel (w : ℕ) (p : Program) (x : List ℕ)

@@ -1,3 +1,4 @@
+import Lax334601Proofs.Indexing
 import Lax334601Proofs.Body
 import Lax334601Proofs.Groups
 import Lax334601Proofs.Reduction
@@ -38,3 +39,6 @@ import Lax334601Proofs.Adjacency
 import Lax334601Proofs.Rows
 import Lax334601Proofs.Writer
 import Lax334601Proofs.Main
+import Lax334601Proofs.Simulation
+import Lax334601Proofs.Correctness
+import Lax334601Proofs.Transfer

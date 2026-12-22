@@ -1,6 +1,6 @@
-import Lax334601.ThreePartition
+import Lax334601Proofs.Indexing
 namespace Lax334601Proofs.Packing
-open Lax334601.ThreePartition
+open Lax334601Proofs.Indexing
 
 def cost (A : Instance) (j : Nat) := 14 * A.a j - 3
 
@@ -29,7 +29,7 @@ theorem capacity (A : Instance) (xs : List Nat)
     intro hbig
     have := Nat.mul_le_mul_left A.b (show 4 ≤ xs.length by omega)
     omega
-  have pos := A.bounds 0 (by have := A.positive; omega)
+  have pos := A.bounds 0 (by have := A.nonempty; omega)
   refine ⟨by omega, fun he => ?_⟩
   apply Classical.byContradiction
   intro hne
@@ -47,9 +47,6 @@ theorem split_sum (a f : Nat → Nat) (xs : List Nat) (m : Nat) :
   induction m with
   | zero =>
     simp
-    induction xs with
-    | nil => simp
-    | cons j xs ih => simpa using ih
   | succ m ih =>
     rw [List.range_succ, List.map_append, List.sum_append, ih]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero, bin]
@@ -57,9 +54,12 @@ theorem split_sum (a f : Nat → Nat) (xs : List Nat) (m : Nat) :
     induction xs with
     | nil => simp
     | cons j xs ih =>
+      simp only [List.filter_cons]
       rcases Nat.lt_trichotomy (f j) m with h|h|h
-      · simp [h, Nat.ne_of_lt h, Nat.lt_succ_of_lt h, ← ih, Nat.add_assoc]
-      · simp [h, ← ih, Nat.add_left_comm]
+      · simp [h, Nat.ne_of_lt h, Nat.lt_succ_of_lt h, Nat.add_assoc]
+        simpa using ih
+      · simp [h, Nat.add_left_comm]
+        simpa using ih
       · simp [Nat.not_lt.mpr (Nat.le_of_lt h), Nat.ne_of_gt h, Nat.not_lt.mpr h, ih]
 
 theorem tight (xs : List Nat) (b : Nat) (cap : ∀ i ∈ xs, i ≤ b)
@@ -86,6 +86,7 @@ theorem recover (A : Instance) (f : Nat → Nat)
     (cap : ∀ q, q < A.m →
       ((bin f (List.range (3*A.m)) q).map (cost A)).sum ≤ 14*A.b) :
     Solves A := by
+  apply (indexed A).mpr
   let xs := List.range (3*A.m)
   let load := fun q => ((bin f xs q).map A.a).sum
   have hc (q) (hq : q < A.m) := capacity A (bin f xs q)
@@ -95,7 +96,7 @@ theorem recover (A : Instance) (f : Nat → Nat)
   have hs : ((List.range A.m).map load).sum = ((List.range A.m).map load).length*A.b := by
     unfold load
     rw [split_sum, he, List.length_map, List.length_range]
-    exact A.total
+    exact A.sum_weights
   have ht := tight _ A.b (by
     intro i hi
     obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hi

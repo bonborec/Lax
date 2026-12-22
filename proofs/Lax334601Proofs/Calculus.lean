@@ -124,13 +124,12 @@ theorem Print.congr (h : Print X u) (e : ∀ a, u a = v a) : Print X v := funext
 theorem finish {inp : α → List ℕ} {bit : ∀ a i, word (inp a) i ≤ 1}
     (h : Print (Context.root inp bit) u) :
     ∃ (p : Program) (c d : ℕ), 0 < c ∧ ∀ a w, c * ((inp a).length+1)^d ≤ 2^w →
-      ComputesInTime w p {inp a} (fun _ => u a) (fun x => c * (x.length+1)^d) := by
+      ∃ t ≤ c * ((inp a).length+1)^d, RunsTo w p ((inp a).length :: inp a) (u a) t := by
   obtain ⟨f,h⟩ := h
   obtain ⟨B,q,hq⟩ := h 0 le_rfl
   obtain ⟨c,d,hc,bd⟩ := B.majorant
   refine ⟨q 0,c,d,hc,?_⟩
-  intro a w hw x hx
-  obtain rfl : x = inp a := hx
+  intro a w hw
   have placement : Placed (q 0) 0 (q 0) := ⟨[],[],by simp,rfl⟩
   obtain ⟨m,⟨k,le,run⟩,_⟩ := hq.run a w ((bd _).trans_le hw) _ _ placement (fun _ => 0) [] trivial
   let s := state (inp a) (0+(q 0).length) m ([] ++ u a)
@@ -149,16 +148,19 @@ theorem Calc.const (X : Context α) (k : ℕ) : Calc X (fun _ => k) := by
 
 theorem Calc.length (X : Context α) : Calc X X.size := by
   intro r _
-  refine ⟨num (r+1) +ᵇ len,fun _ => [.inputLength r],⟨fun _ => by simp [plus,num,len],?_⟩⟩
+  refine ⟨num (r+2) +ᵇ len,fun _ => [.set r 0,.inputLoad r r],⟨fun _ => by simp [plus,num,len],?_⟩⟩
   intro a w hw p pc atq m y _
   simp only [plus,num,len,id_eq] at hw ⊢
-  refine ⟨put m r (X.size a),?_,put_here _ _ _,preserves_put _ _ _⟩
+  let z := put m r 0
+  refine ⟨put z r (X.size a),?_,put_here _ _ _,(preserves_put _ _ _).trans (preserves_put _ _ _)⟩
   rw [List.append_nil]
-  apply Travel.weaken (i := 1) _ (by omega)
-  apply tick atq.head
-  have hm := storeWord m (show r < 2^w by omega) (show X.size a < 2^w by omega)
-  simpa only [Instr.effect,state,Context.size,List.length_cons,List.length_nil] using
-    congrArg (fun m' => some (state (X.input a) (pc+1) m' y)) hm
+  apply Travel.weaken (i := 1+1) _ (by omega)
+  apply (literal (x := X.input a) (m := m) (y := y) atq.head
+    (show r < 2^w by omega) (by omega)).thenDo
+  apply tick atq.tail.head
+  simp [Instr.effect,state,Nat.mod_eq_of_lt (show r < 2^w by omega),
+    storeWord (put m r 0) (show r < 2^w by omega)
+      (show (X.input a).length < 2^w from show X.size a < _ by omega),z,Context.size]
 
 theorem Calc.reg (idx : ℕ) (hi : idx < X.span) (B : Budget) (bound : ∀ a, f a ≤ B.val (X.size a))
     (ok : ∀ a m, X.holds a m → m idx = f a) : Calc X f := by

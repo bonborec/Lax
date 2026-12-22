@@ -1,7 +1,7 @@
 import Lax334601Proofs.Enumerate
 
 namespace Lax334601Proofs.Machine
-open Lax334601.ThreePartition Lax334601.CliqueWidth17Hard
+open Lax334601Proofs.Indexing
 variable {α β γ : Type} {X : Context α} {Y : Context β} {Z : Context γ}
   {a : α → Instance} {f g : α → ℕ} {π : β → α}
 open Body Vertex Role Reduction Atom

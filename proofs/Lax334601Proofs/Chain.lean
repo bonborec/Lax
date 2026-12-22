@@ -4,7 +4,7 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Finset.Sort
 
 namespace Lax334601Proofs.Chain
-open Lax334601.ThreePartition Lax271696.CliqueExpr Body Reduction Expression Copies
+open Lax334601Proofs.Indexing Lax271696.CliqueExpr Body Reduction Expression Copies
 open Role Atom
 variable {A : Instance}
 

@@ -2,7 +2,7 @@ import Lax334601Proofs.Groups
 import Lax334601Proofs.Bill
 
 namespace Lax334601Proofs.Scene
-open Lax334601.ThreePartition Body Role Vertex
+open Lax334601Proofs.Indexing Body Role Vertex
 variable {A : Instance} {s : Scene A} {t : ℕ} {x y z : Vertex}
 
 theorem max_time (s : Scene A) {l : List Vertex} (hn : l ≠ []) :
