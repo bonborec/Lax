@@ -3,3 +3,7 @@ paper.pdf
 paper-web.tar
 lake-manifest.json
 .lake/
+
+# Local Claude handoff and reference copies
+/CLAUDE.md
+/notes/

@@ -155,18 +155,4 @@ theorem Below.context {a e : Expr n k} (h : Below a e) (hc : Context G e) : Cont
   | .join sub => sub.context hc.join
   | .rename sub => sub.context hc.relabel
 
-theorem outside_bound {m : ℕ} (h : Context G e) (v : Fin m → Fin n)
-    (present : ∀ a, v a ∈ verts e)
-    (distinct : ∀ a b, a ≠ b → ∃ z, z ∉ verts e ∧
-      ¬ (G.Adj (v a) z ↔ G.Adj (v b) z)) : m ≤ k := by
-  choose f hf using fun a => has_color e (present a)
-  have inj : Function.Injective f := by
-    intro a b eq
-    by_contra ne
-    obtain ⟨z,hz,d⟩ := distinct a b ne
-    have ha := hf a
-    rw [eq] at ha
-    exact d ⟨h.persist ha (hf b) hz,h.persist (hf b) ha hz⟩
-  simpa using Fintype.card_le_of_injective f inj
-
 end Lax334601Proofs.Expression

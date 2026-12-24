@@ -1,1 +1,3 @@
-Deciding whether a finite simple graph has clique-width at most 17 is NP-hard under polynomial-time many-one reductions. We reduce from unary 3-Partition, using the NP-hardness theorem [Lax833301.ThreePartition.hardness](https://laxarchive.org/lax-833301/). The reduction outputs the graph alone.
+For every fixed integer $k \ge 7$, deciding whether a finite simple graph has clique-width at most $k$ is NP-hard under polynomial-time many-one reductions. The input consists of the graph alone.
+
+For $k = 7$, we reduce from unary 3-Partition. We use Szeider’s lift from Proposition 4 of [Computing clique-width up to 6 in polynomial time](https://doi.org/10.5281/zenodo.25071327) to extend the hardness result to every larger fixed bound.

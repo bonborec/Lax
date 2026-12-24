@@ -1,1 +1,1 @@
-import Lax334601.Hardness
+import Lax334601.Recognition
