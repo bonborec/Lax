@@ -1,1 +1,2 @@
+import Lax715214.BandwidthHardness
 import Lax715214.Recognition
